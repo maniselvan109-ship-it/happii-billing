@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#12345a"><link rel="manifest" href="manifest.json">
+<title>HAPPII BILLING</title>
+<style>
+:root{--navy:#12345a;--blue:#1769aa;--bg:#f3f6fa;--line:#dce4ed;--ink:#172b40}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,Arial;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:white;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+header h1{font-size:20px;margin:0}header small{opacity:.8}.wrap{max-width:1100px;margin:auto;padding:14px}
+nav{display:flex;gap:7px;overflow:auto;padding:10px 0}button,.btn{border:0;border-radius:9px;padding:10px 13px;background:var(--blue);color:white;font-weight:600;cursor:pointer}
+nav button{white-space:nowrap;background:#dce8f5;color:var(--navy)}nav button.active{background:var(--navy);color:white}
+.card{background:white;border:1px solid var(--line);border-radius:13px;padding:15px;margin:10px 0;box-shadow:0 2px 8px #173a5a0a}
+h2{font-size:18px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+label{display:block;font-size:13px;font-weight:650;margin:8px 0 4px}input,select,textarea{width:100%;padding:10px;border:1px solid #cbd7e3;border-radius:8px;font:inherit;background:white}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:9px 6px}th{background:#f5f8fb}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.muted{color:#64778a;font-size:13px}.danger{background:#b42318}.secondary{background:#e5edf5;color:var(--navy)}.stat{font-size:24px;font-weight:750;color:var(--navy)}
+.hidden{display:none}.right{text-align:right}.total{font-size:19px;font-weight:800}.pill{display:inline-block;background:#e7f2ff;color:#14538a;padding:4px 8px;border-radius:20px;font-size:12px}
+@media(max-width:600px){.wrap{padding:9px}header{padding:13px}.card{padding:12px}table{font-size:12px}th,td{padding:7px 3px}}
+@media print{header,nav,.no-print,.card:not(.invoice){display:none!important}body{background:white}.wrap{max-width:none;padding:0}.invoice{border:0;box-shadow:none}}
+</style></head>
+<body>
+<header><div><h1>HAPPII BILLING</h1><small>Billing • Stock • Reports</small></div><span class="pill">Offline ready</span></header>
+<div class="wrap">
+<nav class="no-print">
+<button class="active" data-tab="bill">New Bill</button><button data-tab="products">Products / Stock</button>
+<button data-tab="history">Bill History</button><button data-tab="reports">Reports</button><button data-tab="settings">Settings & Backup</button>
+</nav>
+<section id="bill" class="tab">
+<div class="card no-print"><h2>Create Invoice</h2>
+<div class="grid">
+<div><label>Bill type</label><select id="billType"><option value="non">Non-GST Bill</option><option value="gst">GST Tax Invoice</option></select></div>
+<div><label>Invoice number</label><input id="invoiceNo" readonly></div>
+<div><label>Date</label><input id="billDate" type="date"></div>
+<div><label>Customer name</label><input id="customer" placeholder="Customer name"></div>
+<div><label>Phone</label><input id="phone" placeholder="Mobile number"></div>
+<div><label>Payment</label><select id="payment"><option>Cash</option><option>UPI</option><option>Card</option><option>Credit / Due</option></select></div>
+</div>
+<h2 style="margin-top:18px">Add item</h2>
+<div class="grid">
+<div><label>Product / Service</label><input id="itemName" placeholder="Product name"></div>
+<div><label>IMEI / Serial (optional)</label><input id="imei" placeholder="IMEI / serial number"></div>
+<div><label>Qty</label><input id="qty" type="number" min="1" value="1"></div>
+<div><label>Rate (₹)</label><input id="rate" type="number" min="0" step=".01" placeholder="0.00"></div>
+<div><label>GST rate</label><select id="tax"><option value="0">0%</option><option value="5">5%</option><option value="12">12%</option><option value="18" selected>18%</option><option value="28">28%</option></select></div>
+</div><div class="row" style="margin-top:10px"><button id="addItem">Add to bill</button><button class="secondary" id="clearItems">Clear items</button></div>
+<div style="overflow:auto;margin-top:12px"><table><thead><tr><th>Item</th><th>IMEI</th><th>Qty</th><th>Rate</th><th>GST</th><th>Amount</th><th></th></tr></thead><tbody id="cart"></tbody></table></div>
+<div class="right" style="margin-top:12px"><div>Subtotal: ₹<span id="sub">0.00</span></div><div>GST: ₹<span id="gst">0.00</span></div><div class="total">Grand total: ₹<span id="grand">0.00</span></div></div>
+<label>Notes</label><input id="notes" placeholder="Warranty / service details / thank you">
+<div class="row" style="margin-top:12px"><button id="saveBill">Save bill & print</button><button class="secondary" id="preview">Preview / Print</button></div>
+</div>
+<div class="card invoice hidden" id="invoicePreview"></div>
+</section>
+<section id="products" class="tab hidden"><div class="card"><h2>Products & Stock</h2><div class="grid">
+<div><label>Product name</label><input id="pname"></div><div><label>SKU / IMEI</label><input id="psku"></div><div><label>Qty in stock</label><input id="pqty" type="number" value="0"></div><div><label>Sale price (₹)</label><input id="pprice" type="number" step=".01"></div>
+</div><button id="addProduct" style="margin-top:10px">Add product</button><div style="overflow:auto;margin-top:12px"><table><thead><tr><th>Product</th><th>SKU / IMEI</th><th>Stock</th><th>Price</th><th></th></tr></thead><tbody id="productRows"></tbody></table></div></div></section>
+<section id="history" class="tab hidden"><div class="card"><h2>Saved bills</h2><div style="overflow:auto"><table><thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Type</th><th>Total</th><th></th></tr></thead><tbody id="historyRows"></tbody></table></div></div></section>
+<section id="reports" class="tab hidden"><div class="grid"><div class="card"><div class="muted">Total bills</div><div class="stat" id="rBills">0</div></div><div class="card"><div class="muted">Total sales</div><div class="stat">₹<span id="rSales">0.00</span></div></div><div class="card"><div class="muted">GST collected (recorded)</div><div class="stat">₹<span id="rGst">0.00</span></div></div></div></section>
+<section id="settings" class="tab hidden"><div class="card"><h2>Shop settings</h2><div class="grid">
+<div><label>Shop name</label><input id="shopName" value="HAPPII MOBILES & FLEX"></div><div><label>Phone</label><input id="shopPhone" placeholder="Shop phone"></div><div><label>Address</label><input id="shopAddress" value="Masanapuram Bus Stop Opp"></div><div><label>GSTIN (for GST invoices)</label><input id="gstin" placeholder="Enter GSTIN if registered"></div>
+</div><button id="saveSettings" style="margin-top:10px">Save settings</button><p class="muted">GST invoices should only be issued when the business is GST-registered and the GSTIN and tax details are valid. Ask an accountant about applicable rules.</p></div>
+<div class="card"><h2>Backup & restore</h2><p class="muted">Backup is saved on this device. Export a JSON file regularly and keep a copy somewhere safe. Cloud sync is not included in this starter version.</p><div class="row"><button id="export">Download backup</button><label class="btn secondary" style="text-align:center">Restore backup<input id="restore" type="file" accept="application/json" hidden></label><button class="danger" id="wipe">Delete all local data</button></div></div></section>
+</div>
+<script src="app.js"></script>
+</body></html>

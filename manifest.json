@@ -1,0 +1,9 @@
+{
+  "name": "HAPPII BILLING",
+  "short_name": "HAPPII BILLING",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f3f6fa",
+  "theme_color": "#12345a",
+  "icons": []
+}
